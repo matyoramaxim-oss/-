@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Превью</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1080px; height:1920px; overflow:hidden; background:#0a0d14; color:#f3f5f9;
+    font-family:"Inter","Inter Display",sans-serif; position:relative; }
+  .glow { position:absolute; width:1500px; height:1500px; left:-210px; top:520px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,77,94,.28), rgba(255,77,94,0) 60%); }
+  .wrap { position:absolute; inset:0; padding:200px 70px; }
+  .kicker { display:inline-block; background:#ff4d5e; color:#fff; font-weight:900; font-size:52px; padding:14px 30px; border-radius:16px; transform:rotate(-2deg); }
+  h1 { font-weight:900; font-size:150px; line-height:.98; letter-spacing:-5px; margin-top:50px; }
+  .red { color:#ff4d5e; } .green { color:#21d07a; }
+  .money { white-space:nowrap; font-weight:900; font-size:250px; letter-spacing:-12px; color:#ff4d5e; margin-top:40px; line-height:1; }
+  .money small { font-size:80px; letter-spacing:-2px; color:#f3f5f9; }
+  .vs { margin-top:90px; display:flex; gap:24px; }
+  .chip { flex:1; border-radius:26px; padding:34px 20px; text-align:center; font-weight:800; font-size:50px; background:#1a2131; }
+  .chip span { display:block; font-size:70px; margin-top:8px; }
+  .chip.win { background:#2f7bff; }
+  .bottom { margin-top:70px; font-size:56px; font-weight:800; text-align:center; }
+</style></head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <div class="kicker">КОМИССИИ БИРЖ</div>
+  <h1>Ты <span class="red">сливаешь</span><br>до</h1>
+  <div class="money">$990<small>/мес</small></div>
+  <div class="vs">
+    <div class="chip">Bybit<span class="red">$990</span></div>
+    <div class="chip">Binance<span class="red">$900</span></div>
+    <div class="chip win">BingX*<span>$450</span></div>
+  </div>
+  <div class="bottom">* с кэшбэком <span class="green">50%</span> по ссылке</div>
+</div>
+</body></html>

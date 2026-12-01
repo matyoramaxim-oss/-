@@ -1,8 +1,16 @@
 # Шортс: комиссии бирж (BingX, Binance, OKX, Bybit)
 
-Готовое видео: `out/fees-short.mp4` (1080×1920, 30 fps, 30 с, без звука — музыку добавить в редакторе/YouTube).
+Готовое видео: `out/fees-short.mp4` (1080×1920, 30 fps, 30 с, с музыкой, −14 LUFS).
+Превью: `out/thumbnail.png`. Название, описание, теги, закреп: `description.txt`.
 
-Пересобрать: `node render.js` (нужны Playwright + ffmpeg). Ставки и кэшбэк — в `data.js`.
+Музыка оригинальная, синтезирована `music.py` с нуля (без сэмплов), так что Content ID не сработает.
+
+Пересобрать (нужны Playwright, ffmpeg, numpy):
+```
+node render.js && python3 music.py out/music.wav && \
+ffmpeg -y -i out/fees-short.mp4 -i out/music.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest out/final.mp4
+```
+Ставки и кэшбэк задаются в `data.js`, превью — в `thumb.html`.
 
 ## Расчёт
 - Фьючерсы: $1 000 × плечо 10 = $10 000, 3 сделки/день, 30 дней, вход+выход по рынку → $1 800 000 оборота/мес.
@@ -25,9 +33,5 @@
 - Bybit Trading Fee Structure: https://www.bybit.com/en/help-center/article/Trading-Fee-Structure
 - BingX (сводка, официальной страницы в выдаче не было — сверить на bingx.com): https://feeedge.com/exchanges/bingx
 
-## Текст для описания
-Сколько ты платишь бирже? Сравнил стандартные комиссии (VIP 0) Bybit, Binance, OKX и BingX.
-С моей реферальной ссылкой BingX возвращает 50% комиссий: <ССЫЛКА>
-🎁 Зарегистрируйся по ссылке и пополни счёт от $100 — получишь доступ в закрытое комьюнити: <КАК ПОЛУЧИТЬ ДОСТУП>
-Это реферальная ссылка: я получаю вознаграждение. Ставки на 12.2026, могут меняться. Не финансовый совет.
-#крипта #трейдинг #комиссии #bingx #binance #bybit #okx #shorts
+## Описание и теги
+См. `description.txt`.
