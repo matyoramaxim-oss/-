@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Комиссии бирж</title>
+<style>
+  :root { --bg:#0a0d14; --fg:#f3f5f9; --mut:#8b93a7; --bar:#3a4256; --acc:#2f7bff; --good:#21d07a; --bad:#ff4d5e; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--fg);
+    font-family:"Inter","Inter Display",sans-serif; }
+  .scene { position:absolute; inset:0; padding:300px 80px; opacity:0; }
+  .glow { position:absolute; width:1400px; height:1400px; left:-160px; top:260px; border-radius:50%;
+    background:radial-gradient(circle, rgba(47,123,255,.22), rgba(47,123,255,0) 60%); }
+  h1 { font-weight:900; font-size:118px; line-height:1.02; letter-spacing:-3px; }
+  h2 { font-weight:800; font-size:76px; line-height:1.08; letter-spacing:-1.5px; }
+  .red { color:var(--bad); } .blue { color:var(--acc); } .green { color:var(--good); }
+  .sub { font-size:44px; color:var(--mut); font-weight:600; margin-top:28px; }
+  .big { font-weight:900; font-size:220px; letter-spacing:-6px; margin-top:80px; color:var(--bad); }
+  .rows { margin-top:80px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; font-size:54px; font-weight:600;
+    padding:34px 0; border-bottom:2px solid #1d2333; }
+  .row b { font-weight:800; }
+  .bars { margin-top:70px; }
+  .b { margin:0 0 42px; }
+  .bl { display:flex; justify-content:space-between; font-size:46px; font-weight:700; margin-bottom:14px; }
+  .bl span:last-child { font-variant-numeric:tabular-nums; }
+  .track { height:72px; background:#141a27; border-radius:18px; overflow:hidden; position:relative; }
+  .fill { height:100%; width:0; background:var(--bar); border-radius:18px; }
+  .b.x .fill { background:var(--acc); }
+  .b.x .bl { color:#8fb6ff; }
+  .tag { display:inline-block; background:var(--good); color:#05210f; font-weight:900; font-size:46px;
+    padding:14px 30px; border-radius:16px; margin-top:12px; opacity:0; }
+  .note { position:absolute; left:80px; right:80px; bottom:90px; font-size:28px; line-height:1.35; color:#6c7489; }
+  .cta { margin-top:90px; background:var(--acc); border-radius:28px; padding:44px; font-size:54px; font-weight:800; text-align:center; }
+</style>
+</head>
+<body>
+<div class="glow" id="glow"></div>
+
+<section class="scene" id="s1">
+  <h1>Сколько ты<br><span class="red">сливаешь</span><br>на комиссиях?</h1>
+  <div class="big" id="hookNum">$0</div>
+  <div class="sub">в месяц — и даже не замечаешь</div>
+</section>
+
+<section class="scene" id="s2">
+  <h2>Считаем на примере<br><span class="blue">фьючерсов</span></h2>
+  <div class="rows">
+    <div class="row r"><span>Депозит</span><b>$1 000</b></div>
+    <div class="row r"><span>Плечо</span><b>×10 → $10 000</b></div>
+    <div class="row r"><span>Сделок в день</span><b>3</b></div>
+    <div class="row r"><span>Дней</span><b>30</b></div>
+    <div class="row r"><span>Вход и выход</span><b>по рынку</b></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2>Комиссии за месяц<br><span style="color:var(--mut);font-size:50px">фьючерсы, тейкер</span></h2>
+  <div class="bars" id="fBars"></div>
+  <div class="tag" id="fTag">BingX −50% с реф. кэшбэком</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2>А на споте?<br><span style="color:var(--mut);font-size:50px">оборот $50 000 в месяц</span></h2>
+  <div class="bars" id="sBars"></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2>BingX + кэшбэк 50%</h2>
+  <div class="rows">
+    <div class="row o"><span>vs Bybit</span><b class="green" id="sv1">−$0/мес</b></div>
+    <div class="row o"><span>vs Binance / OKX</span><b class="green" id="sv2">−$0/мес</b></div>
+    <div class="row o"><span>vs Binance + BNB</span><b class="green" id="sv3">−$0/мес</b></div>
+  </div>
+  <div class="sub o" style="margin-top:50px">За год это <b style="color:var(--fg)" id="year">$0</b> в твоём кармане</div>
+  <div class="cta o">Ссылка с кэшбэком — в описании</div>
+</section>
+
+<div class="note" id="note">Ставки VIP 0 (тейкер) по официальным данным бирж, 12.2026. Кэшбэк 50% — по реферальной ссылке автора. Без учёта фандинга. Не финансовый совет.</div>
+
+<script src="data.js"></script>
+<script>
+const F = window.FEES, CB = F.cashbackBingX;
+const order = ["Bybit","Binance","OKX","Binance + BNB","BingX"];
+const fCost = n => F.futuresVolume * F.futures[n] / 100;
+const sCost = n => F.spotVolume * F.spot[n] / 100;
+const money = v => "$" + Math.round(v).toLocaleString("ru-RU").replace(/ /g," ");
+const money1 = v => "$" + (Math.round(v*10)/10).toString().replace(".",",");
+
+function mkBars(id) {
+  const el = document.getElementById(id);
+  el.innerHTML = order.map(n => `<div class="b ${n==="BingX"?"x":""}"><div class="bl"><span>${n}</span><span class="v">$0</span></div><div class="track"><div class="fill"></div></div></div>`).join("");
+  return [...el.children];
+}
+const fB = mkBars("fBars"), sB = mkBars("sBars");
+
+const cl = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = cl(x); return 1 - Math.pow(1 - x, 3); };
+const seg = (t,a,b) => ease((t-a)/(b-a));
+const $ = id => document.getElementById(id);
+
+// таймлайн (сек)
+const S = { s1:[0,3.6], s2:[3.6,8.2], s3:[8.2,17.2], s4:[17.2,22], s5:[22,27.5] };
+window.DURATION = 27.5;
+
+function sceneAlpha(t,[a,b]) { return Math.min(seg(t,a,a+0.35), 1 - seg(t,b-0.3,b)); }
+function slide(el,t,[a,b]) { const al = sceneAlpha(t,[a,b]); el.style.opacity = al; el.style.transform = `translateY(${(1-seg(t,a,a+0.45))*60}px)`; }
+
+function drawBars(bars, t, t0, cost, max, fmt, cutAt) {
+  bars.forEach((b,i) => {
+    const n = order[i], st = t0 + i*0.45, p = seg(t, st, st+0.9);
+    let v = cost(n) * p;
+    if (n === "BingX" && cutAt != null) v = cost(n) * (1 - CB * seg(t, cutAt, cutAt+1.0));
+    b.querySelector(".fill").style.width = (v / max * 100) + "%";
+    b.querySelector(".v").textContent = fmt(v);
+    b.style.opacity = seg(t, st-0.2, st+0.2);
+  });
+}
+
+window.render = function(t) {
+  ["s1","s2","s3","s4","s5"].forEach(k => slide($(k), t, S[k]));
+  // s1: счётчик
+  $("hookNum").textContent = money(fCost("Bybit") * seg(t, 0.5, 2.8));
+  // s2: строки по очереди
+  document.querySelectorAll("#s2 .r").forEach((r,i) => { const p = seg(t, 4.0+i*0.5, 4.5+i*0.5); r.style.opacity = p; r.style.transform = `translateX(${(1-p)*-80}px)`; });
+  // s3
+  const fMax = fCost("Bybit") * 1.05;
+  drawBars(fB, t, 8.7, fCost, fMax, money, 13.0);
+  $("fTag").style.opacity = seg(t, 13.2, 13.6);
+  $("fTag").style.transform = `scale(${0.8 + 0.2*seg(t,13.2,13.6)})`;
+  // s4
+  const sCostCb = n => n === "BingX" ? sCost(n) * (1-CB) : sCost(n);
+  drawBars(sB, t, 17.6, sCostCb, sCost("Bybit")*1.05, money1, null);
+  // s5
+  const bx = fCost("BingX") * (1-CB);
+  const sv = [fCost("Bybit")-bx, fCost("Binance")-bx, fCost("Binance + BNB")-bx];
+  sv.forEach((v,i) => $("sv"+(i+1)).textContent = "−" + money(v * seg(t, 22.6+i*0.4, 23.6+i*0.4)) + "/мес");
+  $("year").textContent = money(sv[2] * 12 * seg(t, 24.2, 25.4));
+  document.querySelectorAll("#s5 .o").forEach((r,i) => { const p = seg(t, 22.4+i*0.4, 22.9+i*0.4); r.style.opacity = Math.min(p, sceneAlpha(t,S.s5)); });
+  $("note").style.opacity = 0.9 * seg(t, 8.2, 8.7);
+  $("glow").style.transform = `translate(${Math.sin(t*0.6)*80}px, ${Math.cos(t*0.45)*120}px)`;
+};
+window.render(new URLSearchParams(location.search).has("t") ? +new URLSearchParams(location.search).get("t") : 0);
+</script>
+</body>
+</html>
