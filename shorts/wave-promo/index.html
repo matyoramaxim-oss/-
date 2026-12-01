@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Волновой разбор</title>
+<style>
+  :root { --bg:#090c13; --fg:#f3f5f9; --mut:#8b93a7; --acc:#ffb020; --up:#21d07a; --dn:#ff4d5e; --line:#1b2232; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--fg);
+    font-family:"Inter","Inter Display",sans-serif; }
+  .grid { position:absolute; inset:0; opacity:.5;
+    background-image:linear-gradient(var(--line) 2px, transparent 2px), linear-gradient(90deg, var(--line) 2px, transparent 2px);
+    background-size:120px 120px; }
+  .glow { position:absolute; width:1400px; height:1400px; left:-160px; top:300px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,176,32,.16), rgba(255,176,32,0) 60%); }
+  .scene { position:absolute; inset:0; padding:300px 80px; opacity:0; }
+  h1 { font-weight:900; font-size:128px; line-height:1.02; letter-spacing:-4px; }
+  h2 { font-weight:800; font-size:72px; line-height:1.08; letter-spacing:-1.5px; }
+  .acc { color:var(--acc); }
+  .sub { font-size:46px; color:var(--mut); font-weight:600; margin-top:30px; line-height:1.3; }
+  svg { position:absolute; left:60px; top:620px; overflow:visible; }
+  .lbl { font: 800 54px Inter, sans-serif; fill:var(--fg); }
+  .lbl.c { fill:var(--acc); }
+  .card { margin-top:44px; padding:46px 48px; border-radius:30px; background:#121826; border:2px solid #1f2738;
+    font-size:54px; font-weight:800; line-height:1.15; display:flex; gap:30px; align-items:center; }
+  .card i { font-style:normal; flex:none; width:96px; height:96px; border-radius:24px; background:rgba(255,176,32,.14);
+    color:var(--acc); display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:900; }
+  .card small { display:block; font-size:38px; color:var(--mut); font-weight:600; margin-top:10px; }
+  .badge { display:inline-block; padding:16px 30px; border-radius:16px; background:var(--acc); color:#1a1000; font-weight:900; font-size:44px; }
+  .ch { margin-top:70px; padding:60px 56px; border-radius:36px; background:#121826; border:2px solid #2a3348; text-align:center; }
+  .ava { width:210px; height:210px; border-radius:50%; margin:0 auto 36px; background:conic-gradient(from 200deg, #ffb020, #ff6a3d, #ffb020);
+    display:flex; align-items:center; justify-content:center; }
+  .ava svg { position:static; }
+  .ch .nm { font-size:84px; font-weight:900; letter-spacing:-2px; }
+  .ch .ds { font-size:42px; color:var(--mut); font-weight:600; margin-top:18px; line-height:1.3; }
+  .cta { margin-top:56px; background:var(--acc); color:#1a1000; border-radius:28px; padding:44px; font-size:58px; font-weight:900; text-align:center; }
+  .note { position:absolute; left:80px; right:80px; bottom:90px; font-size:28px; line-height:1.35; color:#6c7489; }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="glow" id="glow"></div>
+
+<section class="scene" id="s1">
+  <h1>Рынок —<br>не хаос.</h1>
+  <h1 class="acc" id="s1b" style="margin-top:40px">Он движется<br>волнами.</h1>
+  <div class="sub" id="s1c">Научись их видеть</div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="badge">Волновая разметка</div>
+  <h2 style="margin-top:34px">5 волн тренда<br>и коррекция <span class="acc">A–B–C</span></h2>
+  <svg id="chart" width="960" height="900" viewBox="0 0 960 900">
+    <path id="pth" d="" fill="none" stroke="#f3f5f9" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <g id="lbls"></g>
+  </svg>
+</section>
+
+<section class="scene" id="s3">
+  <h2>Что внутри канала</h2>
+  <div class="card k"><i>1</i><div>Без терминологии ради терминологии<small>Объясняю просто и по делу</small></div></div>
+  <div class="card k"><i>2</i><div>Живой рынок<small>Разметка на актуальных графиках</small></div></div>
+  <div class="card k"><i>3</i><div>Рабочие сценарии<small>Что делать, если пойдёт так — или иначе</small></div></div>
+  <div class="card k"><i>4</i><div>Логика решений<small>Почему вход здесь, а не там</small></div></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2>Твой навигатор<br>по <span class="acc">волнам</span></h2>
+  <div class="ch o">
+    <div class="ava"><svg width="130" height="80" viewBox="0 0 130 80"><polyline points="6,70 30,30 46,48 80,8 96,26 124,4" fill="none" stroke="#1a1000" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+    <div class="nm">Волновой разбор</div>
+    <div class="ds">Telegram-канал о волновом анализе</div>
+  </div>
+  <div class="cta o">Подписывайся — ссылка в описании</div>
+</section>
+
+<div class="note" id="note">Схема на графике — учебная иллюстрация волнового принципа, не реальные котировки. Не финансовый совет.</div>
+
+<script>
+const cl = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = cl(x); return 1 - Math.pow(1 - x, 3); };
+const seg = (t,a,b) => ease((t-a)/(b-a));
+const $ = id => document.getElementById(id);
+
+// Учебная схема: импульс 1-2-3-4-5 и коррекция A-B-C, с мелким «шумом» между опорными точками
+const piv = [["",0,820],["1",150,560],["2",235,690],["3",470,230],["4",565,400],["5",720,90],["A",800,330],["B",855,230],["C",950,520]];
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pts = [[piv[0][1], piv[0][2]]], pivIdx = [0];
+for (let i = 1; i < piv.length; i++) {
+  const [, x0, y0] = piv[i-1], [, x1, y1] = piv[i];
+  const n = 5;
+  for (let k = 1; k < n; k++) { const f = k / n; pts.push([x0 + (x1-x0)*f + (rnd()-.5)*10, y0 + (y1-y0)*f + (rnd()-.5)*50]); }
+  pts.push([x1, y1]); pivIdx.push(pts.length - 1);
+}
+const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+const total = cum[cum.length-1];
+$("pth").setAttribute("d", "M" + pts.map(p => p.join(",")).join(" L"));
+$("pth").style.strokeDasharray = total;
+const lbls = piv.slice(1).map(([name, x, y], i) => {
+  const up = i % 2 === 0 ? (i < 5) : (i >= 5 && name === "B");
+  const isTop = ["1","3","5","B"].includes(name);
+  const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  t.setAttribute("x", x); t.setAttribute("y", isTop ? y - 34 : y + 74); t.setAttribute("text-anchor", "middle");
+  t.setAttribute("class", "lbl" + ("ABC".includes(name) ? " c" : "")); t.textContent = name; $("lbls").appendChild(t);
+  return t;
+});
+// цвет линии: импульс зелёный, коррекция красная — через градиент по длине
+const S = { s1:[0,3.6], s2:[3.6,11.2], s3:[11.2,16.4], s4:[16.4,22] };
+window.DURATION = 22;
+const sceneAlpha = (t,[a,b]) => Math.min(seg(t,a,a+0.35), 1 - seg(t,b-0.3,b));
+function slide(el,t,r) { el.style.opacity = sceneAlpha(t,r); el.style.transform = `translateY(${(1-seg(t,r[0],r[0]+0.45))*60}px)`; }
+
+window.render = function(t) {
+  Object.keys(S).forEach(k => slide($(k), t, S[k]));
+  $("s1b").style.opacity = seg(t, 1.0, 1.5); $("s1c").style.opacity = seg(t, 2.0, 2.5);
+  // рисуем график 4.3 → 10.3 с
+  const p = cl((t - 4.3) / 6.0);
+  const drawn = total * p;
+  $("pth").style.strokeDashoffset = total - drawn;
+  $("pth").setAttribute("stroke", drawn > cum[pivIdx[5]] + 1 ? "url(#g)" : "#21d07a");
+  lbls.forEach((l, i) => { const at = cum[pivIdx[i+1]]; const q = cl((drawn - at + total * 0.03) / (total * 0.03)); l.style.opacity = q; l.setAttribute("transform-origin", `${l.getAttribute("x")} ${l.getAttribute("y")}`); l.style.transform = `scale(${0.6 + 0.4*q})`; });
+  document.querySelectorAll("#s3 .k").forEach((c,i) => { const q = seg(t, 11.6+i*0.55, 12.1+i*0.55); c.style.opacity = q; c.style.transform = `translateX(${(1-q)*-90}px)`; });
+  document.querySelectorAll("#s4 .o").forEach((c,i) => { const q = seg(t, 16.8+i*0.6, 17.3+i*0.6); c.style.opacity = Math.min(q, sceneAlpha(t,S.s4)); c.style.transform = `scale(${0.92 + 0.08*q})`; });
+  $("note").style.opacity = 0.9 * Math.min(seg(t, 3.8, 4.2), 1);
+  $("glow").style.transform = `translate(${Math.sin(t*0.6)*80}px, ${Math.cos(t*0.45)*120}px)`;
+};
+// градиент: зелёный до конца 5-й волны, затем красный
+(() => {
+  const f = cum[pivIdx[5]] / total;
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  defs.innerHTML = `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="960" y1="0" y2="0">
+    <stop offset="${piv[5][1]/960}" stop-color="#21d07a"/><stop offset="${piv[5][1]/960 + 0.001}" stop-color="#ff4d5e"/></linearGradient>`;
+  $("chart").prepend(defs);
+})();
+window.render(new URLSearchParams(location.search).has("t") ? +new URLSearchParams(location.search).get("t") : 0);
+</script>
+</body>
+</html>

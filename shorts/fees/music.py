@@ -1,10 +1,18 @@
 """Оригинальный бит под шортс (синтез с нуля, без чужих сэмплов — никаких проблем с авторскими правами).
-python3 music.py out/music.wav  — 30 с, 133.33 BPM, ля минор, дроп на 3.6 с (смена сцены)."""
+python3 music.py out/music.wav [--dur 30 --transpose 0 --whoosh 8.2,17.2 --impacts 13]  — по умолчанию 30 с, 133.33 BPM, ля минор, дроп на 3.6 с (смена сцены)."""
 import sys, wave
 import numpy as np
 
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="out/music.wav")
+ap.add_argument("--dur", type=float, default=30.0)
+ap.add_argument("--transpose", type=int, default=0)        # полутоны
+ap.add_argument("--whoosh", default="8.2,17.2,22.0")      # риcеры перед сменой сцен
+ap.add_argument("--impacts", default="13.0")              # удары
+args = ap.parse_args()
 SR = 44100
-DUR = 30.0
+DUR = args.dur
 BEAT = 0.45            # 133.33 BPM -> 8 долей = 3.6 c, дроп совпадает со 2-й сценой
 DROP = 3.6
 N = int(SR * DUR)
@@ -30,7 +38,7 @@ def tone(f, dur, harm=8, det=0.0):
             out += np.sin(2 * np.pi * f * (1 + d) * k * t) / k
     return out / (1.7 if not det else 3.4)
 
-def hz(m): return 440 * 2 ** ((m - 69) / 12)
+def hz(m): return 440 * 2 ** ((m + args.transpose - 69) / 12)
 
 def kick():
     t = np.arange(int(0.35 * SR)) / SR
@@ -88,16 +96,17 @@ for b in range(nbars):
 # саунд-дизайн под монтаж
 add(riser(3.4), DROP - 3.4, 0.45)
 add(impact(), DROP, 0.8)
-for tt in (8.2, 17.2, 22.0):
+for tt in [float(x) for x in args.whoosh.split(",") if x]:
     add(riser(0.6), tt - 0.6, 0.6)
-add(impact(), 13.0, 0.7)            # столбик BingX режется на 50%
+for tt in [float(x) for x in args.impacts.split(",") if x]:
+    add(impact(), tt, 0.7)
 
 mix = np.stack([L, R], 1)
 fade = np.ones(N); fn = int(1.5 * SR); fade[-fn:] = np.linspace(1, 0, fn)
 mix *= fade[:, None]
 mix = np.tanh(mix * 1.2) / np.tanh(1.2)
 mix /= np.abs(mix).max() * 1.12
-out = sys.argv[1] if len(sys.argv) > 1 else "out/music.wav"
+out = args.out
 with wave.open(out, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())
