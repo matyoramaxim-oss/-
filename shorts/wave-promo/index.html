@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Волновой разбор</title>
 <style>
-  :root { --bg:#090c13; --fg:#f3f5f9; --mut:#8b93a7; --acc:#ffb020; --up:#21d07a; --dn:#ff4d5e; --line:#1b2232; }
+  :root { --bg:#090c13; --fg:#f3f5f9; --mut:#8b93a7; --acc:#e6b766; --up:#21d07a; --dn:#ff4d5e; --line:#1b2232; }
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--fg);
     font-family:"Inter","Inter Display",sans-serif; }
@@ -12,7 +12,7 @@
     background-image:linear-gradient(var(--line) 2px, transparent 2px), linear-gradient(90deg, var(--line) 2px, transparent 2px);
     background-size:120px 120px; }
   .glow { position:absolute; width:1400px; height:1400px; left:-160px; top:300px; border-radius:50%;
-    background:radial-gradient(circle, rgba(255,176,32,.16), rgba(255,176,32,0) 60%); }
+    background:radial-gradient(circle, rgba(230,183,102,.16), rgba(230,183,102,0) 60%); }
   .scene { position:absolute; inset:0; padding:300px 80px; opacity:0; }
   h1 { font-weight:900; font-size:128px; line-height:1.02; letter-spacing:-4px; }
   h2 { font-weight:800; font-size:72px; line-height:1.08; letter-spacing:-1.5px; }
@@ -23,14 +23,17 @@
   .lbl.c { fill:var(--acc); }
   .card { margin-top:44px; padding:46px 48px; border-radius:30px; background:#121826; border:2px solid #1f2738;
     font-size:54px; font-weight:800; line-height:1.15; display:flex; gap:30px; align-items:center; }
-  .card i { font-style:normal; flex:none; width:96px; height:96px; border-radius:24px; background:rgba(255,176,32,.14);
+  .card i { font-style:normal; flex:none; width:96px; height:96px; border-radius:24px; background:rgba(230,183,102,.14);
     color:var(--acc); display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:900; }
   .card small { display:block; font-size:38px; color:var(--mut); font-weight:600; margin-top:10px; }
   .badge { display:inline-block; padding:16px 30px; border-radius:16px; background:var(--acc); color:#1a1000; font-weight:900; font-size:44px; }
   .ch { margin-top:70px; padding:60px 56px; border-radius:36px; background:#121826; border:2px solid #2a3348; text-align:center; }
-  .ava { width:210px; height:210px; border-radius:50%; margin:0 auto 36px; background:conic-gradient(from 200deg, #ffb020, #ff6a3d, #ffb020);
-    display:flex; align-items:center; justify-content:center; }
-  .ava svg { position:static; }
+  .ava { width:300px; height:300px; border-radius:50%; margin:0 auto 36px; display:block;
+    box-shadow:0 0 0 6px rgba(230,183,102,.35), 0 20px 80px rgba(230,183,102,.25); }
+  .mk { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:60px; }
+  .m { padding:40px 36px; border-radius:28px; background:#121826; border:2px solid #1f2738; font-size:52px; font-weight:800; }
+  .m.w { grid-column:1 / -1; text-align:center; background:var(--acc); color:#1a1000; border:none; }
+  .play { display:inline-block; width:0; height:0; border-left:44px solid var(--acc); border-top:26px solid transparent; border-bottom:26px solid transparent; margin-right:22px; vertical-align:-4px; }
   .ch .nm { font-size:84px; font-weight:900; letter-spacing:-2px; }
   .ch .ds { font-size:42px; color:var(--mut); font-weight:600; margin-top:18px; line-height:1.3; }
   .cta { margin-top:56px; background:var(--acc); color:#1a1000; border-radius:28px; padding:44px; font-size:58px; font-weight:900; text-align:center; }
@@ -57,9 +60,19 @@
 </section>
 
 <section class="scene" id="s3">
+  <h2><span class="play"></span>Видео-апдейты<br>по <span class="acc">рынкам</span></h2>
+  <div class="mk">
+    <div class="m q">₿ Крипта</div><div class="m q">💱 Форекс</div>
+    <div class="m q">🛢 Нефть</div><div class="m q">🔥 Газ</div>
+    <div class="m q">🥇 Металлы</div><div class="m q">📈 S&amp;P 500</div>
+    <div class="m q w">Акции</div>
+  </div>
+</section>
+
+<section class="scene" id="s3b">
   <h2>Что внутри канала</h2>
   <div class="card k"><i>1</i><div>Без терминологии ради терминологии<small>Объясняю просто и по делу</small></div></div>
-  <div class="card k"><i>2</i><div>Живой рынок<small>Разметка на актуальных графиках</small></div></div>
+  <div class="card k"><i>2</i><div>Живой рынок<small>Регулярные видеоразборы</small></div></div>
   <div class="card k"><i>3</i><div>Рабочие сценарии<small>Что делать, если пойдёт так — или иначе</small></div></div>
   <div class="card k"><i>4</i><div>Логика решений<small>Почему вход здесь, а не там</small></div></div>
 </section>
@@ -67,9 +80,9 @@
 <section class="scene" id="s4">
   <h2>Твой навигатор<br>по <span class="acc">волнам</span></h2>
   <div class="ch o">
-    <div class="ava"><svg width="130" height="80" viewBox="0 0 130 80"><polyline points="6,70 30,30 46,48 80,8 96,26 124,4" fill="none" stroke="#1a1000" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+    <img class="ava" src="avatar.jpg" alt="">
     <div class="nm">Волновой разбор</div>
-    <div class="ds">Telegram-канал о волновом анализе</div>
+    <div class="ds">Волновой анализ и видео-апдейты по рынкам в Telegram</div>
   </div>
   <div class="cta o">Подписывайся — ссылка в описании</div>
 </section>
@@ -105,8 +118,8 @@ const lbls = piv.slice(1).map(([name, x, y], i) => {
   return t;
 });
 // цвет линии: импульс зелёный, коррекция красная — через градиент по длине
-const S = { s1:[0,3.6], s2:[3.6,11.2], s3:[11.2,16.4], s4:[16.4,22] };
-window.DURATION = 22;
+const S = { s1:[0,3.6], s2:[3.6,11.2], s3:[11.2,15.8], s3b:[15.8,20.6], s4:[20.6,26.5] };
+window.DURATION = 26.5;
 const sceneAlpha = (t,[a,b]) => Math.min(seg(t,a,a+0.35), 1 - seg(t,b-0.3,b));
 function slide(el,t,r) { el.style.opacity = sceneAlpha(t,r); el.style.transform = `translateY(${(1-seg(t,r[0],r[0]+0.45))*60}px)`; }
 
@@ -119,8 +132,9 @@ window.render = function(t) {
   $("pth").style.strokeDashoffset = total - drawn;
   $("pth").setAttribute("stroke", drawn > cum[pivIdx[5]] + 1 ? "url(#g)" : "#21d07a");
   lbls.forEach((l, i) => { const at = cum[pivIdx[i+1]]; const q = cl((drawn - at + total * 0.03) / (total * 0.03)); l.style.opacity = q; l.setAttribute("transform-origin", `${l.getAttribute("x")} ${l.getAttribute("y")}`); l.style.transform = `scale(${0.6 + 0.4*q})`; });
-  document.querySelectorAll("#s3 .k").forEach((c,i) => { const q = seg(t, 11.6+i*0.55, 12.1+i*0.55); c.style.opacity = q; c.style.transform = `translateX(${(1-q)*-90}px)`; });
-  document.querySelectorAll("#s4 .o").forEach((c,i) => { const q = seg(t, 16.8+i*0.6, 17.3+i*0.6); c.style.opacity = Math.min(q, sceneAlpha(t,S.s4)); c.style.transform = `scale(${0.92 + 0.08*q})`; });
+  document.querySelectorAll("#s3 .q").forEach((c,i) => { const q = seg(t, 11.7+i*0.3, 12.1+i*0.3); c.style.opacity = q; c.style.transform = `scale(${0.7 + 0.3*q})`; });
+  document.querySelectorAll("#s3b .k").forEach((c,i) => { const q = seg(t, 16.2+i*0.5, 16.7+i*0.5); c.style.opacity = q; c.style.transform = `translateX(${(1-q)*-90}px)`; });
+  document.querySelectorAll("#s4 .o").forEach((c,i) => { const q = seg(t, 21.0+i*0.6, 21.5+i*0.6); c.style.opacity = Math.min(q, sceneAlpha(t,S.s4)); c.style.transform = `scale(${0.92 + 0.08*q})`; });
   $("note").style.opacity = 0.9 * Math.min(seg(t, 3.8, 4.2), 1);
   $("glow").style.transform = `translate(${Math.sin(t*0.6)*80}px, ${Math.cos(t*0.45)*120}px)`;
 };
