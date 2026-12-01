@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Волновой разбор — motion</title>
+<style>
+  :root { --bg:#07090f; --fg:#f4f1ea; --mut:#8a8f9e; --acc:#e6b766; --acc2:#f3d39a; --up:#2fd88a; --dn:#ff5a6a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--fg);
+    font-family:"Inter","Inter Display",sans-serif; }
+  #stage { position:absolute; inset:0; transform-origin:50% 50%; }
+  .blob { position:absolute; border-radius:50%; filter:blur(120px); opacity:.55; }
+  #b1 { width:900px; height:900px; background:#6b4a14; left:-200px; top:200px; }
+  #b2 { width:800px; height:800px; background:#1c2f5e; right:-260px; top:1000px; }
+  #grid { position:absolute; inset:-200px; opacity:.35;
+    background-image:linear-gradient(#141a28 2px, transparent 2px), linear-gradient(90deg, #141a28 2px, transparent 2px);
+    background-size:120px 120px; }
+  #grain { position:absolute; inset:-100px; opacity:.07; mix-blend-mode:overlay; }
+  .scene { position:absolute; inset:0; display:none; }
+  .w { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; }
+  .w > span { display:inline-block; transform:translateY(110%); }
+  .huge { font-weight:900; font-size:190px; line-height:.98; letter-spacing:-7px; }
+  .big { font-weight:900; font-size:118px; line-height:1.02; letter-spacing:-4px; }
+  .mid { font-weight:800; font-size:76px; line-height:1.08; letter-spacing:-2px; }
+  .acc { color:var(--acc); }
+  .abs { position:absolute; left:80px; right:80px; }
+  /* шапка-бренд */
+  #bug { position:absolute; left:80px; right:80px; top:110px; display:flex; align-items:center; gap:22px; z-index:5; }
+  #bug img { width:78px; height:78px; border-radius:50%; box-shadow:0 0 0 3px rgba(230,183,102,.5); }
+  #bug .t { font-weight:800; font-size:36px; letter-spacing:.5px; flex:1; }
+  #eq { display:flex; gap:7px; align-items:flex-end; height:56px; }
+  #eq i { display:block; width:9px; border-radius:5px; background:var(--acc); }
+  /* хаос-буквы */
+  #chaos span { display:inline-block; }
+  /* волна в 1-й сцене */
+  #sine { position:absolute; left:0; top:1240px; overflow:visible; }
+  /* график */
+  #chart { position:absolute; left:60px; top:560px; overflow:visible; }
+  .lbl { font: 900 58px Inter, sans-serif; fill:var(--fg); }
+  .lbl.c { fill:var(--acc); }
+  .badge { display:inline-block; padding:16px 30px; border-radius:999px; border:3px solid var(--acc); color:var(--acc);
+    font-weight:800; font-size:40px; letter-spacing:1px; }
+  /* плитки рынков */
+  .tiles { position:absolute; left:80px; right:80px; top:720px; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .tile { height:200px; border-radius:36px; background:rgba(20,26,40,.85); border:3px solid #232c40; display:flex; align-items:center;
+    gap:24px; padding:0 40px; font-size:56px; font-weight:800; transform:scale(0); }
+  .tile .ic { font-size:66px; }
+  .tile.wide { grid-column:1/-1; justify-content:center; }
+  /* фичи */
+  .feat { position:absolute; left:80px; right:80px; }
+  .feat .n { font-weight:900; font-size:40px; color:var(--acc); letter-spacing:2px; }
+  .feat .bar { height:8px; background:var(--acc); border-radius:4px; margin-top:20px; transform-origin:left; transform:scaleX(0); }
+  /* CTA */
+  #ava { position:absolute; left:50%; top:560px; width:420px; height:420px; margin-left:-210px; border-radius:50%; }
+  .ring { position:absolute; left:50%; top:770px; width:420px; height:420px; margin:-210px 0 0 -210px; border-radius:50%;
+    border:4px solid var(--acc); opacity:0; }
+  #cta { position:absolute; left:80px; right:80px; top:1420px; height:150px; border-radius:40px; background:var(--acc); color:#1d1406;
+    font-size:60px; font-weight:900; display:flex; align-items:center; justify-content:center; overflow:hidden; transform:scale(0); }
+  #shine { position:absolute; top:-40px; bottom:-40px; width:160px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+    transform:skewX(-20deg); left:-300px; }
+  #note { position:absolute; left:80px; right:80px; bottom:80px; font-size:27px; line-height:1.35; color:#5f6576; z-index:5; }
+  #wipe { position:absolute; top:-200px; bottom:-200px; width:1700px; left:0; background:var(--acc); z-index:10;
+    transform:translateX(-200%) skewX(-12deg); }
+  #wipe2 { position:absolute; top:-200px; bottom:-200px; width:1700px; left:0; background:#11151f; z-index:9;
+    transform:translateX(-200%) skewX(-12deg); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+  <div id="grid"></div>
+
+  <!-- 1. Рынок — не хаос. Он движется волнами. -->
+  <section class="scene" id="s1">
+    <div class="abs huge" style="top:420px">
+      <div><span class="w"><span id="w_r">Рынок</span></span></div>
+      <div><span class="w"><span id="w_ne">не</span></span> <span id="chaos" class="acc"></span></div>
+    </div>
+    <div class="abs big" style="top:1000px" id="l2">
+      <div><span class="w"><span id="w_on">Он движется</span></span></div>
+      <div><span class="w"><span id="w_wv" class="acc">волнами.</span></span></div>
+    </div>
+    <svg id="sine" width="1080" height="300" viewBox="0 0 1080 300"><path id="sinep" fill="none" stroke="#e6b766" stroke-width="8" stroke-linecap="round"/></svg>
+  </section>
+
+  <!-- 2. График: 5 волн + A–B–C, каждая волна = доля -->
+  <section class="scene" id="s2">
+    <div class="abs" style="top:290px"><span class="badge" id="badge">ВОЛНОВАЯ РАЗМЕТКА</span></div>
+    <svg id="chart" width="960" height="860" viewBox="0 0 960 860">
+      <defs>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g id="segs" filter="url(#glow)"></g>
+      <g id="rings"></g>
+      <circle id="head" r="16" fill="#fff" filter="url(#glow)"/>
+      <g id="lbls"></g>
+    </svg>
+    <div class="abs mid" style="top:1480px">
+      <div><span class="w"><span id="t1">5 волн тренда</span></span></div>
+      <div><span class="w"><span id="t2">+ коррекция <span class="acc">A–B–C</span></span></span></div>
+    </div>
+  </section>
+
+  <!-- 3. Видео-апдейты по рынкам -->
+  <section class="scene" id="s3">
+    <div class="abs big" style="top:330px; font-size:100px; white-space:nowrap">
+      <div><span class="w"><span id="m1">Видео-апдейты</span></span></div>
+      <div><span class="w"><span id="m2">по <span class="acc">рынкам</span></span></span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="ic">₿</span>Крипта</div>
+      <div class="tile"><span class="ic">💱</span>Форекс</div>
+      <div class="tile"><span class="ic">🛢</span>Нефть</div>
+      <div class="tile"><span class="ic">🔥</span>Газ</div>
+      <div class="tile"><span class="ic">🥇</span>Металлы</div>
+      <div class="tile"><span class="ic">📈</span>S&amp;P 500</div>
+      <div class="tile wide"><span class="ic">🏦</span>Акции</div>
+    </div>
+  </section>
+
+  <!-- 4. Что внутри -->
+  <section class="scene" id="s4">
+    <div class="abs mid" style="top:330px; color:var(--mut)"><span class="w"><span id="f0">Что внутри канала</span></span></div>
+    <div class="feat" style="top:560px"><div class="n">01</div><div class="mid"><span class="w"><span class="fx">Без лишней терминологии</span></span></div><div class="bar"></div></div>
+    <div class="feat" style="top:830px"><div class="n">02</div><div class="mid"><span class="w"><span class="fx">Живой рынок</span></span></div><div class="bar"></div></div>
+    <div class="feat" style="top:1100px"><div class="n">03</div><div class="mid"><span class="w"><span class="fx">Рабочие сценарии</span></span></div><div class="bar"></div></div>
+    <div class="feat" style="top:1370px"><div class="n">04</div><div class="mid"><span class="w"><span class="fx">Логика решений</span></span></div><div class="bar"></div></div>
+  </section>
+
+  <!-- 5. CTA -->
+  <section class="scene" id="s5">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <img id="ava" src="avatar.jpg" alt="">
+    <div class="abs big" style="top:1080px; text-align:center; font-size:100px; white-space:nowrap"><span class="w"><span id="c1">Волновой разбор</span></span></div>
+    <div class="abs" style="top:1240px; text-align:center; font-size:44px; font-weight:600; color:var(--mut)"><span class="w"><span id="c2">Telegram · ссылка в описании</span></span></div>
+    <div id="cta"><div id="shine"></div>Подписывайся</div>
+  </section>
+</div>
+
+<div id="bug"><img id="bugava" src="avatar.jpg" alt=""><div class="t">ВОЛНОВОЙ РАЗБОР</div><div id="eq"></div></div>
+<div id="note">Схема — учебная иллюстрация волнового принципа, не реальные котировки. Не финансовый совет.</div>
+<div id="wipe2"></div><div id="wipe"></div>
+<canvas id="grain" width="540" height="1060"></canvas>
+
+<script src="timeline.js"></script>
+<script src="audio_env.js"></script>
+<script>
+const T = window.TL, A = window.AENV || { kicks: [], bands: [], rms: [] };
+const B = 60 / T.bpm, bt = b => b * B;
+window.DURATION = T.beats * B;
+const $ = id => document.getElementById(id), $$ = q => [...document.querySelectorAll(q)];
+const cl = x => Math.max(0, Math.min(1, x));
+const oCub = x => 1 - Math.pow(1 - cl(x), 3);
+const oBack = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ioCub = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const pb = (t, b, len = 0.5) => cl((t - bt(b)) / (len * B));    // прогресс от доли b за len долей
+const hit = (t, b, k = 6) => t >= bt(b) ? Math.exp(-(t - bt(b)) * k) : 0;   // вспышка на долю
+
+// зерно
+(() => { const c = $("grain"), x = c.getContext("2d"), d = x.createImageData(540, 1060);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  x.putImageData(d, 0, 0); c.style.width = "1280px"; c.style.height = "2120px"; })();
+// эквалайзер
+for (let i = 0; i < 12; i++) $("eq").appendChild(document.createElement("i"));
+// хаос-буквы
+const CH = "хаос.".split("").map(ch => { const s = document.createElement("span"); s.textContent = ch; $("chaos").appendChild(s); return s; });
+const chaosR = CH.map((_, i) => [Math.sin(i * 7.1) * 260, Math.cos(i * 3.7) * 220, Math.sin(i * 5.3) * 70]);
+
+// график
+const piv = [["",0,780],["1",140,540],["2",225,660],["3",460,220],["4",555,380],["5",710,80],["A",790,310],["B",850,215],["C",945,500]];
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const NS = "http://www.w3.org/2000/svg";
+const segs = [];
+for (let i = 1; i < piv.length; i++) {
+  const [, x0, y0] = piv[i-1], [, x1, y1] = piv[i], pts = [[x0, y0]];
+  for (let k = 1; k < 5; k++) { const f = k / 5; pts.push([x0 + (x1-x0)*f + (rnd()-.5)*10, y0 + (y1-y0)*f + (rnd()-.5)*44]); }
+  pts.push([x1, y1]);
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", "M" + pts.map(q => q.join(",")).join(" L"));
+  p.setAttribute("fill", "none"); p.setAttribute("stroke", i <= 5 ? "#2fd88a" : "#ff5a6a");
+  p.setAttribute("stroke-width", "10"); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("stroke-linecap", "round");
+  $("segs").appendChild(p);
+  const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  const top = ["1","3","5","B"].includes(piv[i][0]);
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", x1); t.setAttribute("y", top ? y1 - 40 : y1 + 82); t.setAttribute("text-anchor", "middle");
+  t.setAttribute("class", "lbl" + ("ABC".includes(piv[i][0]) ? " c" : "")); t.textContent = piv[i][0];
+  t.style.transformBox = "fill-box"; t.style.transformOrigin = "center"; $("lbls").appendChild(t);
+  const r = document.createElementNS(NS, "circle"); r.setAttribute("cx", x1); r.setAttribute("cy", y1);
+  r.setAttribute("fill", "none"); r.setAttribute("stroke", i <= 5 ? "#2fd88a" : "#ff5a6a"); r.setAttribute("stroke-width", "5"); $("rings").appendChild(r);
+  segs.push({ p, L, t, r, b0: 8 + i, b1: 9 + i });
+}
+
+function word(el, t, b, len = 0.6) { const q = oBack(pb(t, b, len)); el.style.transform = `translateY(${(1 - q) * 110}%)`; }
+function show(id, on) { $(id).style.display = on ? "block" : "none"; }
+
+window.render = function (t) {
+  const f = Math.min(Math.round(t * T.fps), (A.rms.length || 1) - 1);
+  const bands = A.bands[f] || new Array(12).fill(0), rms = A.rms[f] || 0;
+  let lk = -99; for (const k of A.kicks) { if (k <= t + 1e-6) lk = k; else break; }
+  const kick = Math.exp(-(t - lk) * 7);
+  const beat = t / B;
+
+  // фон: дыхание под бочку и громкость
+  $("stage").style.transform = `scale(${1 + 0.012 * kick})`;
+  $("b1").style.transform = `translate(${Math.sin(t * .5) * 120}px, ${Math.cos(t * .4) * 160}px) scale(${1 + rms * .25})`;
+  $("b2").style.transform = `translate(${Math.cos(t * .45) * 140}px, ${Math.sin(t * .35) * 120}px) scale(${1 + kick * .08})`;
+  $("grid").style.transform = `translateY(${(t * 30) % 120}px)`;
+  $("grain").style.transform = `translate(${-(f * 37 % 100)}px, ${-(f * 53 % 100)}px)`;
+  $$("#eq i").forEach((e, i) => e.style.height = (8 + bands[i] * 48) + "px");
+  $("bugava").style.transform = `scale(${1 + kick * .08})`;
+
+  // сцены по долям
+  const sc = beat < 8 ? 1 : beat < 20 ? 2 : beat < 28 ? 3 : beat < 34 ? 4 : 5;
+  [1,2,3,4,5].forEach(i => show("s" + i, sc === i));
+  $("note").style.opacity = beat >= 8 ? .9 : 0;
+
+  // шторки-переходы (за полдоли до смены и полдоли после)
+  let wx = -200, wx2 = -200;
+  for (const b of T.transitions) {
+    const u = (t - (bt(b) - .55 * B)) / (1.1 * B);
+    if (u > 0 && u < 1) { wx = -160 + 320 * ioCub(u); wx2 = -175 + 320 * ioCub(Math.max(0, u - .08)); }
+  }
+  $("wipe").style.transform = `translateX(${wx}%) skewX(-12deg)`;
+  $("wipe2").style.transform = `translateX(${wx2}%) skewX(-12deg)`;
+
+  if (sc === 1) {
+    word($("w_r"), t, 0); word($("w_ne"), t, 1);
+    // «хаос.» — буквы разбросаны и дрожат, на доле 3 собираются
+    const g = oBack(pb(t, 3, .7)), vis = pb(t, 2, .3);
+    CH.forEach((s, i) => { const [x, y, r] = chaosR[i], j = (1 - g);
+      const jit = j * Math.sin(t * 40 + i * 3) * 10;
+      s.style.opacity = vis; s.style.transform = `translate(${x * j + jit}px, ${y * j}px) rotate(${r * j}deg)`; });
+    const up = ioCub(pb(t, 4, .6));
+    $("s1").querySelector(".huge").style.transform = `translateY(${-up * 60}px)`;
+    $("s1").querySelector(".huge").style.opacity = 1 - up * .55;
+    word($("w_on"), t, 4); word($("w_wv"), t, 5);
+    // синусоида рисуется с 5-й доли, амплитуда дышит под музыку
+    const d = pb(t, 5, 2.5), pts = [];
+    for (let x = 0; x <= 1080 * oCub(d); x += 12) pts.push(`${x},${150 + Math.sin(x / 1080 * Math.PI * 4 - t * 2.4) * (70 + 50 * kick)}`);
+    $("sinep").setAttribute("d", pts.length > 1 ? "M" + pts.join(" L") : "");
+  }
+  if (sc === 2) {
+    const bq = oBack(pb(t, 8, .6)); $("badge").style.transform = `scale(${bq})`;
+    segs.forEach((s, i) => {
+      const p = ioCub(cl((t - bt(s.b0)) / B));
+      s.p.style.strokeDashoffset = s.L * (1 - p);
+      const lq = oBack(pb(t, s.b1, .5)); s.t.style.transform = `scale(${lq})`; s.t.style.opacity = cl(lq * 2);
+      const rp = cl((t - bt(s.b1)) / (B * 1.2));
+      s.r.setAttribute("r", 10 + 90 * oCub(rp)); s.r.style.opacity = t >= bt(s.b1) ? (1 - rp) : 0;
+    });
+    // «голова» линии
+    const cur = segs.find(s => t < bt(s.b1)) || segs[segs.length - 1];
+    const cp = cl((t - bt(cur.b0)) / B), pt = cur.p.getPointAtLength(cur.L * ioCub(cp));
+    $("head").setAttribute("cx", pt.x); $("head").setAttribute("cy", pt.y);
+    $("head").setAttribute("r", 14 + kick * 8); $("head").style.opacity = t >= bt(9) ? 1 : 0;
+    $("chart").style.transform = `scale(${1 + 0.006 * kick}) translateY(${Math.sin(t) * 6}px)`;
+    word($("t1"), t, 18); word($("t2"), t, 19);
+  }
+  if (sc === 3) {
+    word($("m1"), t, 20); word($("m2"), t, 20.5);
+    $$("#s3 .tile").forEach((e, i) => {
+      const b = 21 + i, q = oBack(pb(t, b, .55)), h = hit(t, b, 5);
+      e.style.transform = `scale(${q * (1 + 0.025 * kick)}) rotate(${(1 - cl(q)) * (i % 2 ? 8 : -8)}deg)`;
+      e.style.borderColor = `rgba(230,183,102,${0.15 + h * .85})`;
+      e.style.boxShadow = `0 0 ${60 * h}px rgba(230,183,102,${h * .6})`;
+    });
+  }
+  if (sc === 4) {
+    word($("f0"), t, 28);
+    $$("#s4 .feat").forEach((e, i) => {
+      const b = 29 + i;
+      word(e.querySelector(".fx"), t, b);
+      e.querySelector(".bar").style.transform = `scaleX(${oCub(pb(t, b + .25, .8)) * (0.35 + 0.05 * kick)})`;
+      e.querySelector(".n").style.opacity = cl(pb(t, b, .3));
+      e.style.transform = `translateX(${hit(t, b, 8) * 14}px)`;
+    });
+  }
+  if (sc === 5) {
+    const q = oBack(pb(t, 34, .8));
+    $("ava").style.transform = `scale(${q * (1 + 0.035 * kick)}) rotate(${(1 - cl(q)) * -25}deg)`;
+    $$("#s5 .ring").forEach((r, i) => {
+      // кольцо на каждую долю, начиная с 35-й
+      const b = Math.floor(beat - i * 0.33);
+      const ph = (beat - i * 0.33) - b;
+      const on = b >= 35 ? 1 : 0;
+      r.style.opacity = on * (1 - ph) * .8; r.style.transform = `scale(${1 + ph * .6})`;
+    });
+    word($("c1"), t, 35); word($("c2"), t, 36);
+    const cq = oBack(pb(t, 37, .6)); $("cta").style.transform = `scale(${cq * (1 + 0.03 * kick)})`;
+    const sh = ((beat - 37.5) % 2) / 2; $("shine").style.left = (beat >= 37.5 ? -300 + sh * 1300 : -300) + "px";
+  }
+};
+window.render(new URLSearchParams(location.search).has("t") ? +new URLSearchParams(location.search).get("t") : 0);
+</script>
+</body>
+</html>
