@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Прогнозы: таблица</title>
+<style>
+:root{--bg:#07090f;--card:#10141f;--ink:#f4f1ea;--mut:#9aa0ad;--acc:#e6b766;--ok:#2fd88a;--late:#e6b766;--line:#1d2332}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",sans-serif;padding:50px 60px;position:relative;overflow:hidden}
+.glow{position:absolute;border-radius:50%;filter:blur(140px);opacity:.45;z-index:0}
+.wrap{position:relative;z-index:1}
+.tag{color:var(--acc);font-weight:800;font-size:24px;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:54px;font-weight:900;letter-spacing:-2px;margin:10px 0 6px}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:21px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 22px 10px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:16px;color:var(--mut);font-weight:600;text-align:right;padding:10px 6px 8px;line-height:1.2;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+th.g{text-align:center;color:var(--ink);font-size:18px;font-weight:800;padding-bottom:0}
+td{font-size:20px;text-align:right;padding:4px 6px;border-top:1px solid var(--line)}
+td:first-child{font-weight:700}
+td.dn{color:var(--ok);font-weight:700}
+td.hot{color:var(--late);font-weight:700}
+tr.sec td{font-size:16px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:2px;padding:10px 6px 4px;border-top:2px solid var(--line)}
+tr.sec + tr td{border-top:none}
+td i{display:inline-block;width:12px;height:12px;margin-right:12px;vertical-align:1px}
+i.late{background:var(--late);border-radius:50%}
+i.ok{background:var(--ok);border-radius:2px;transform:rotate(45deg)}
+.sep{border-left:2px solid var(--line)}
+.note{color:var(--mut);font-size:18px;line-height:1.4;margin-top:14px}
+.note b{color:var(--ink)}
+.sig{margin-top:12px;display:flex;justify-content:space-between;color:var(--mut);font-size:18px}
+</style></head><body>
+<div class="glow" style="width:700px;height:700px;background:#6b4a14;left:-260px;top:-200px"></div>
+<div class="glow" style="width:700px;height:700px;background:#0f4a33;right:-300px;bottom:-200px"></div>
+<div class="wrap">
+<div class="tag">Матёрый трейдер · итоги прогнозов · 2/2</div>
+<h1>Каждый выпуск — <span>в цифрах</span></h1>
+<div class="sub">Цена в день выпуска, худший ход против прогноза и минимум до 04.12 · Binance</div>
+<div class="card"><table>
+<thead>
+<tr><th></th><th class="g" colspan="3">BTC</th><th class="g sep" colspan="3">ETH</th></tr>
+<tr><th>Выпуск</th><th>Цена</th><th>Рост против<br>за 60 дн.</th><th>Мин.<br>до 04.12</th><th class="sep">Цена</th><th>Рост против<br>за 60 дн.</th><th>Мин.<br>до 04.12</th></tr>
+</thead><tbody>
+<!--ROWS-->
+</tbody></table></div>
+<div class="note"><b>Как читать:</b> «рост против» — максимум цены за 60 дней после выпуска (жёлтым — от +20%), «мин.» — сколько цена потеряла к минимуму 4 декабря.</div>
+<div class="sig"><span>@mm_cryptan</span><span>Не финансовый совет</span></div>
+</div></body></html>
